@@ -9,7 +9,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { TyreIcon } from "@/components/Tyre";
-import { useIdealLaps } from "@/components/panels/BestSectors";
+import { useIdealLaps } from "@/hooks";
 import { formatLap } from "@/lib/timing";
 import { cn } from "@/lib/utils";
 import { useTiming } from "@/store/timing";

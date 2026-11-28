@@ -1,4 +1,5 @@
-import { TyreIcon, compoundInfo } from "@/components/Tyre";
+import { TyreIcon } from "@/components/Tyre";
+import { compoundInfo } from "@/lib/tyres";
 import { toList } from "@/lib/merge";
 import type { Stint } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -20,14 +21,17 @@ export function StintTimeline({
 }) {
   const list = toList(stints);
   if (list.length === 0) return <p className="text-muted-foreground text-sm">Keine Reifendaten.</p>;
-  let start = 1;
-  const items = list.map((s) => {
+  const items = list.map((s, i) => {
     const laps = Math.max(0, (s.TotalLaps ?? 0) - (s.StartLaps ?? 0));
-    const item = { s, from: start, laps };
-    start += laps;
-    return item;
+    const from =
+      1 +
+      list
+        .slice(0, i)
+        .reduce((acc, p) => acc + Math.max(0, (p.TotalLaps ?? 0) - (p.StartLaps ?? 0)), 0);
+    return { s, from, laps };
   });
-  const total = Math.max(totalLaps ?? 0, start - 1, 1);
+  const driven = items.reduce((acc, it) => acc + it.laps, 0);
+  const total = Math.max(totalLaps ?? 0, driven, 1);
   return (
     <div className="flex flex-col gap-2">
       <div className="bg-muted/50 flex h-6 w-full gap-[2px] overflow-hidden rounded-sm">

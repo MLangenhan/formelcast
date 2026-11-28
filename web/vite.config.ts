@@ -9,6 +9,10 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
+  build: {
+    // React, Radix and Motion in the main chunk; Recharts is split off lazily.
+    chunkSizeWarningLimit: 700,
+  },
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],

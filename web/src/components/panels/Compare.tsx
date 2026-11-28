@@ -11,7 +11,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useIdealLaps } from "@/components/panels/BestSectors";
 import {
   axisProps,
   formatAxisLap,
@@ -21,7 +20,7 @@ import {
   SERIES_B,
 } from "@/components/driver/chartTheme";
 import { ChartTooltip } from "@/components/driver/ChartTooltip";
-import { useSessionMeta } from "@/hooks";
+import { useIdealLaps, useSessionMeta } from "@/hooks";
 import { formatDelta, parseTime } from "@/lib/timing";
 import { cn } from "@/lib/utils";
 import { useTiming } from "@/store/timing";

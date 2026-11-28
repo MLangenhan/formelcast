@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { itemAt } from "@/lib/merge";
 import { deriveRows, deriveSession, type SessionMeta, type TowerRow } from "@/lib/derive";
+import { parseTime, trackStatusInfo, type TrackStatusInfo } from "@/lib/timing";
 import { useSettings } from "@/store/settings";
 import { useTiming } from "@/store/timing";
 
@@ -51,21 +53,12 @@ export function useDisplayNow(ms = 1000): number {
  * animation, so only real changes glow, not the initial load.
  */
 export function useChangeCounter(value: unknown, active: boolean): number {
-  const prev = useRef(value);
-  const mounted = useRef(false);
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      prev.current = value;
-      return;
-    }
-    if (prev.current !== value) {
-      prev.current = value;
-      if (active) setCount((c) => c + 1);
-    }
-  }, [value, active]);
-  return count;
+  const [state, setState] = useState({ value, count: 0 });
+  if (state.value !== value) {
+    // adjust state during render (React's recommended pattern for derived resets)
+    setState({ value, count: active ? state.count + 1 : state.count });
+  }
+  return state.count;
 }
 
 export function useMediaQuery(query: string): boolean {
@@ -79,4 +72,42 @@ export function useMediaQuery(query: string): boolean {
     return () => mql.removeEventListener("change", on);
   }, [query]);
   return matches;
+}
+
+export function useTrackStatus(): TrackStatusInfo {
+  const code = useTiming((s) => s.view.feed.TrackStatus?.Status);
+  return trackStatusInfo(code);
+}
+
+export interface IdealLap {
+  num: string;
+  tla: string;
+  color: string;
+  ideal: number | null;
+  best: number | null;
+  sectors: (number | null)[];
+}
+
+export function useIdealLaps(): IdealLap[] {
+  const stats = useTiming((s) => s.view.feed.TimingStats?.Lines);
+  const drivers = useTiming((s) => s.view.feed.DriverList);
+  return useMemo(() => {
+    const out: IdealLap[] = [];
+    for (const [num, line] of Object.entries(stats ?? {})) {
+      const sectors = [0, 1, 2].map((i) => parseTime(itemAt(line?.BestSectors, i)?.Value));
+      const ideal = sectors.every((s) => s != null)
+        ? sectors.reduce<number>((a, b) => a + (b ?? 0), 0)
+        : null;
+      const d = drivers?.[num];
+      out.push({
+        num,
+        tla: d?.Tla ?? num,
+        color: `#${d?.TeamColour ?? "888888"}`,
+        ideal,
+        best: parseTime(line?.PersonalBestLapTime?.Value),
+        sectors,
+      });
+    }
+    return out;
+  }, [stats, drivers]);
 }

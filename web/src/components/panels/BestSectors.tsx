@@ -1,42 +1,7 @@
-import { useMemo } from "react";
-import { itemAt } from "@/lib/merge";
-import { formatDelta, formatLap, parseTime } from "@/lib/timing";
-import { useTiming } from "@/store/timing";
+import { useIdealLaps, type IdealLap } from "@/hooks";
+import { formatDelta, formatLap } from "@/lib/timing";
 import { useUi } from "@/store/ui";
 import { Panel } from "./Panel";
-
-export interface IdealLap {
-  num: string;
-  tla: string;
-  color: string;
-  ideal: number | null;
-  best: number | null;
-  sectors: (number | null)[];
-}
-
-export function useIdealLaps(): IdealLap[] {
-  const stats = useTiming((s) => s.view.feed.TimingStats?.Lines);
-  const drivers = useTiming((s) => s.view.feed.DriverList);
-  return useMemo(() => {
-    const out: IdealLap[] = [];
-    for (const [num, line] of Object.entries(stats ?? {})) {
-      const sectors = [0, 1, 2].map((i) => parseTime(itemAt(line?.BestSectors, i)?.Value));
-      const ideal = sectors.every((s) => s != null)
-        ? sectors.reduce<number>((a, b) => a + (b ?? 0), 0)
-        : null;
-      const d = drivers?.[num];
-      out.push({
-        num,
-        tla: d?.Tla ?? num,
-        color: `#${d?.TeamColour ?? "888888"}`,
-        ideal,
-        best: parseTime(line?.PersonalBestLapTime?.Value),
-        sectors,
-      });
-    }
-    return out;
-  }, [stats, drivers]);
-}
 
 export function BestSectors({ className }: { className?: string }) {
   const laps = useIdealLaps();

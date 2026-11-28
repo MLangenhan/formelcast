@@ -1,5 +1,5 @@
 import { Minus, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -13,10 +13,7 @@ export function DelayControl({ className }: { className?: string }) {
   const nudge = useSettings((s) => s.nudgeDelay);
   const [text, setText] = useState(delay.toFixed(1));
   const [editing, setEditing] = useState(false);
-
-  useEffect(() => {
-    if (!editing) setText(delay.toFixed(1));
-  }, [delay, editing]);
+  const shown = editing ? text : delay.toFixed(1);
 
   const commit = () => {
     const n = Number(text.replace(",", "."));
@@ -44,18 +41,18 @@ export function DelayControl({ className }: { className?: string }) {
       </Button>
       <div className="flex items-baseline">
         <input
-          value={text}
+          value={shown}
           inputMode="decimal"
           aria-label="Delay in Sekunden"
-          onFocus={() => setEditing(true)}
+          onFocus={() => {
+            setText(delay.toFixed(1));
+            setEditing(true);
+          }}
           onChange={(e) => setText(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => {
             if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-            if (e.key === "Escape") {
-              setEditing(false);
-              setText(delay.toFixed(1));
-            }
+            if (e.key === "Escape") setEditing(false);
             e.stopPropagation();
           }}
           className="font-timing hover:border-border focus:border-ring w-12 rounded border border-transparent bg-transparent px-1 text-right text-sm outline-none"

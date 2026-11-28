@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
-import { trackStatusInfo, type TrackStatusInfo } from "@/lib/timing";
+import { useTrackStatus } from "@/hooks";
+import type { TrackStatusInfo } from "@/lib/timing";
 import { cn } from "@/lib/utils";
-import { useTiming } from "@/store/timing";
 
 const PILL: Record<TrackStatusInfo["tone"], string> = {
   green: "bg-t-green/15 text-t-green border-t-green/30",
@@ -11,11 +11,6 @@ const PILL: Record<TrackStatusInfo["tone"], string> = {
   red: "bg-t-red text-white border-t-red",
   neutral: "bg-muted text-muted-foreground border-border",
 };
-
-export function useTrackStatus(): TrackStatusInfo {
-  const code = useTiming((s) => s.view.feed.TrackStatus?.Status);
-  return trackStatusInfo(code);
-}
 
 export function TrackStatusPill() {
   const info = useTrackStatus();

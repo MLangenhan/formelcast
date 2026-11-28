@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { toggleFullscreen } from "@/components/header/Header";
+import { toggleFullscreen } from "@/lib/fullscreen";
 import { useSettings } from "@/store/settings";
 
 /** ←/→ delay ±1 s (Shift: ±0.1 s), F fullscreen, C compact view. */

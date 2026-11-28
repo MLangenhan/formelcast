@@ -1,6 +1,7 @@
 import { Flag, Maximize, Minimize, Rows3, Rows4, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
+import { toggleFullscreen } from "@/lib/fullscreen";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSessionMeta } from "@/hooks";
@@ -11,11 +12,6 @@ import { ConnectionBadge } from "./ConnectionBadge";
 import { DelayControl } from "./DelayControl";
 import { LapOrClock, Weather } from "./SessionClock";
 import { TrackStatusPill } from "./TrackStatus";
-
-export function toggleFullscreen(): void {
-  if (document.fullscreenElement) void document.exitFullscreen();
-  else void document.documentElement.requestFullscreen?.().catch(() => undefined);
-}
 
 function useFullscreen(): boolean {
   const [fs, setFs] = useState(false);
