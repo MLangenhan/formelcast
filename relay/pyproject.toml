@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pitwall-relay"
+version = "0.1.0"
+description = "Local relay between the F1 live timing feed and the Pitwall dashboard"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+  "signalrcore>=1.0",
+  "requests>=2.30",
+  "websockets>=14",
+  "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+# Optional F1 TV login (needed only for CarData.z / Position.z), uses FastF1's account code.
+auth = ["fastf1>=3.9"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.8", "mypy>=1.13", "types-requests"]
+
+[project.scripts]
+pitwall-relay = "relay.__main__:main"
+
+[tool.setuptools]
+packages = ["relay"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+files = ["relay"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
