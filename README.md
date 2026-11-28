@@ -125,6 +125,29 @@ web/
 
 Alle Befehle für **Windows PowerShell**, ausgeführt im Repo-Ordner. Voraussetzungen: Python 3.13 und Node.js 22.
 
+### Schnellstart (Windows)
+
+Im Repo-Root liegen `start-pitwall.cmd` und `start-pitwall.ps1`. **Doppelklick auf `start-pitwall.cmd`** genügt: Beim
+ersten Mal wird die Python-Umgebung angelegt, danach startet das Relay im Live-Modus und das Dashboard öffnet sich im
+Browser. Beenden mit `Strg+C` bzw. Fenster schließen.
+
+Varianten aus PowerShell im Repo-Ordner:
+
+```powershell
+.\start-pitwall.cmd -Fake
+```
+
+```powershell
+.\start-pitwall.cmd -Replay 20261128-185618-live.jsonl -Speed 4 -Start 10m
+```
+
+```powershell
+.\start-pitwall.cmd -Local
+```
+
+`-Local` startet das Dashboard zusätzlich lokal (`npm run dev`) und öffnet `http://localhost:5173`. `-NoBrowser`
+öffnet keinen Browser. Die manuellen Schritte stehen in den folgenden Abschnitten.
+
 ### Relay installieren
 
 ```powershell
@@ -243,13 +266,8 @@ Einstellungen (Zahnrad) ändern.
 
 ### Workflow am Rennwochenende
 
-1. Etwa **10 Minuten vor Session-Start** das Relay starten:
-
-   ```powershell
-   cd relay
-   .\.venv\Scripts\Activate.ps1
-   python -m relay live
-   ```
+1. Etwa **10 Minuten vor Session-Start** `start-pitwall.cmd` doppelklicken (oder manuell:
+   `cd relay`, `.\.venv\Scripts\Activate.ps1`, `python -m relay live`).
 
 2. Dashboard öffnen (<https://mlangenhan.github.io/formelcast/> oder <http://localhost:5173>). Es verbindet sich automatisch, der Status oben rechts
    zeigt **Live**.
