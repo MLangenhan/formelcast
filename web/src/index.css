@@ -1,1 +1,182 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Pitwall design tokens. Dark is the default; .light is available for later. */
+:root {
+  --background: oklch(0.155 0.006 250);
+  --foreground: oklch(0.93 0.006 250);
+  --card: oklch(0.19 0.007 250);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.2 0.008 250);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.7 0.19 45);
+  --primary-foreground: oklch(0.16 0.02 45);
+  --secondary: oklch(0.25 0.008 250);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.23 0.007 250);
+  --muted-foreground: oklch(0.66 0.012 250);
+  --accent: oklch(0.27 0.01 250);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.64 0.22 25);
+  --border: oklch(0.29 0.008 250);
+  --input: oklch(0.31 0.008 250);
+  --ring: oklch(0.7 0.19 45);
+  --radius: 0.375rem;
+
+  /* timing semantics */
+  --t-purple: oklch(0.66 0.24 305);
+  --t-green: oklch(0.76 0.2 150);
+  --t-yellow: oklch(0.87 0.17 95);
+  --t-pit: oklch(0.72 0.03 250);
+  --t-none: oklch(0.3 0.008 250);
+  --t-other: oklch(0.55 0.04 250);
+  --t-sc: oklch(0.83 0.17 85);
+  --t-red: oklch(0.6 0.23 25);
+
+  /* tyres */
+  --tyre-soft: oklch(0.64 0.23 25);
+  --tyre-medium: oklch(0.87 0.17 95);
+  --tyre-hard: oklch(0.95 0.005 250);
+  --tyre-inter: oklch(0.72 0.19 145);
+  --tyre-wet: oklch(0.63 0.17 250);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-t-purple: var(--t-purple);
+  --color-t-green: var(--t-green);
+  --color-t-yellow: var(--t-yellow);
+  --color-t-pit: var(--t-pit);
+  --color-t-none: var(--t-none);
+  --color-t-other: var(--t-other);
+  --color-t-sc: var(--t-sc);
+  --color-t-red: var(--t-red);
+  --color-tyre-soft: var(--tyre-soft);
+  --color-tyre-medium: var(--tyre-medium);
+  --color-tyre-hard: var(--tyre-hard);
+  --color-tyre-inter: var(--tyre-inter);
+  --color-tyre-wet: var(--tyre-wet);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-display: "Barlow Condensed", "Inter Variable", sans-serif;
+
+  --animate-glow-purple: glow-purple 2.4s ease-out;
+  --animate-glow-green: glow-green 2.4s ease-out;
+  --animate-flash-up: flash-up 2.5s ease-out;
+  --animate-flash-down: flash-down 2.5s ease-out;
+  --animate-banner: banner-stripes 1.2s linear infinite;
+
+  @keyframes glow-purple {
+    0% {
+      background-color: color-mix(in oklch, var(--t-purple) 55%, transparent);
+      box-shadow: 0 0 14px 2px color-mix(in oklch, var(--t-purple) 70%, transparent);
+    }
+    100% {
+      background-color: transparent;
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+  @keyframes glow-green {
+    0% {
+      background-color: color-mix(in oklch, var(--t-green) 45%, transparent);
+      box-shadow: 0 0 12px 1px color-mix(in oklch, var(--t-green) 60%, transparent);
+    }
+    100% {
+      background-color: transparent;
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+  @keyframes flash-up {
+    0% {
+      background-color: color-mix(in oklch, var(--t-green) 22%, transparent);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+  @keyframes flash-down {
+    0% {
+      background-color: color-mix(in oklch, var(--t-red) 22%, transparent);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+  @keyframes banner-stripes {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 40px 0;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@utility font-timing {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: -0.01em;
+}
+
+@utility label-caps {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
