@@ -258,6 +258,14 @@ def main(argv: list[str] | None = None) -> None:
         run(args)
     except KeyboardInterrupt:
         log.info("bye")
+    except OSError as exc:
+        # 98 = EADDRINUSE (Linux), 48 (macOS), 10048 (Windows)
+        if exc.errno in (48, 98, 10048):
+            sys.exit(
+                f"Port {getattr(args, 'port', '?')} ist belegt. Läuft das Relay schon? "
+                "Beende es oder nimm einen anderen Port mit --port."
+            )
+        raise
 
 
 if __name__ == "__main__":

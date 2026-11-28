@@ -35,12 +35,15 @@ export interface ViewState {
   history: History;
   /** timestamp of the last applied message */
   lastTs: number;
+  /** receive time of the last ExtrapolatedClock message (for extrapolating the clock) */
+  clockTs: number | null;
 }
 
 export const emptyView = (feed: FeedState = {}, ts = 0): ViewState => ({
   feed,
   history: { laps: {}, open: {} },
   lastTs: ts,
+  clockTs: feed.ExtrapolatedClock ? ts : null,
 });
 
 export function applyMessage(view: ViewState, msg: FeedMessage): ViewState {
@@ -49,7 +52,12 @@ export function applyMessage(view: ViewState, msg: FeedMessage): ViewState {
   if (msg.topic === "TimingData") {
     history = updateHistory(history, feed, msg.data as TimingData, msg.ts);
   }
-  return { feed, history, lastTs: Math.max(view.lastTs, msg.ts) };
+  return {
+    feed,
+    history,
+    lastTs: Math.max(view.lastTs, msg.ts),
+    clockTs: msg.topic === "ExtrapolatedClock" ? msg.ts : view.clockTs,
+  };
 }
 
 export function applyTopic(feed: FeedState, topic: string, data: unknown): FeedState {

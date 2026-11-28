@@ -7,12 +7,14 @@ export function LapOrClock() {
   const meta = useSessionMeta();
   const lap = useTiming((s) => s.view.feed.LapCount);
   const clock = useTiming((s) => s.view.feed.ExtrapolatedClock);
+  const clockTs = useTiming((s) => s.view.clockTs);
   const status = useTiming((s) => s.view.feed.SessionStatus?.Status);
   const displayNow = useDisplayNow(500);
 
   let remaining: number | null = parseClock(clock?.Remaining);
-  if (remaining != null && clock?.Extrapolating && clock.Utc) {
-    const since = (displayNow - Date.parse(clock.Utc)) / 1000;
+  if (remaining != null && clock?.Extrapolating) {
+    // Count from when the message arrived (works for live and replays alike).
+    const since = (displayNow - (clockTs ?? Date.parse(clock.Utc ?? ""))) / 1000;
     if (Number.isFinite(since)) remaining = Math.max(0, remaining - Math.max(0, since));
   }
 
