@@ -2,7 +2,7 @@ import { ChevronDown, ChevronUp, Pin } from "lucide-react";
 import { motion } from "motion/react";
 import { memo, useEffect, useRef, useState } from "react";
 import { TyreIcon } from "@/components/Tyre";
-import { useTowerRows } from "@/hooks";
+import { useMediaQuery, useTowerRows } from "@/hooks";
 import type { SessionMeta, TowerRow } from "@/lib/derive";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
@@ -22,24 +22,29 @@ const COLUMNS: Col[] = [
   { key: "s1", label: "S1", width: "4.5rem", compact: false, className: "justify-end" },
   { key: "s2", label: "S2", width: "4.5rem", compact: false, className: "justify-end" },
   { key: "s3", label: "S3", width: "4.5rem", compact: false, className: "justify-end" },
-  { key: "mini", label: "Minisektoren", width: "minmax(8rem,1fr)", compact: true },
+  { key: "mini", label: "Minisektoren", width: "minmax(6.5rem,1fr)", compact: true },
   { key: "tyre", label: "Reifen", width: "3.75rem", compact: true },
   { key: "stops", label: "Stops", width: "2.75rem", compact: false, className: "justify-center" },
   { key: "status", label: "", width: "3.5rem", compact: true, className: "justify-center" },
 ];
 
-function columnsFor(compact: boolean, meta: SessionMeta): Col[] {
-  return COLUMNS.filter((c) => (compact ? c.compact : true)).map((c) => {
-    if (c.key === "gap") return { ...c, label: meta.kind === "race" ? "Gap" : "Pole" };
-    if (c.key === "stops" && meta.kind !== "race") return { ...c, label: "Rd." };
-    return c;
-  });
+const NARROW_HIDDEN = new Set(["s1", "s2", "s3", "stops"]);
+
+function columnsFor(compact: boolean, wide: boolean, meta: SessionMeta): Col[] {
+  return COLUMNS.filter((c) => (compact ? c.compact : wide || !NARROW_HIDDEN.has(c.key))).map(
+    (c) => {
+      if (c.key === "gap") return { ...c, label: meta.kind === "race" ? "Gap" : "Pole" };
+      if (c.key === "stops" && meta.kind !== "race") return { ...c, label: "Rd." };
+      return c;
+    },
+  );
 }
 
 export function TimingTower() {
   const { rows, meta } = useTowerRows();
   const compact = useSettings((s) => s.compact);
-  const cols = columnsFor(compact, meta);
+  const wide = useMediaQuery("(min-width: 1180px)");
+  const cols = columnsFor(compact, wide, meta);
   const template = cols.map((c) => c.width).join(" ");
 
   return (

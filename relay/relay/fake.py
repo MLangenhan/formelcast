@@ -628,11 +628,12 @@ class Simulator:
         c.sector_start = start
         c.sector_end = end
         dur = end - start
-        w = self.seg_weights[s]
+        w = [wi * max(0.5, 1 + self.rng.gauss(0, 0.015)) for wi in self.seg_weights[s]]
+        total = sum(w)
         acc = start
         c.seg_ends = []
-        for i, wi in enumerate(w):
-            acc += dur * wi * (1 + (self.rng.gauss(0, 0.015) if i < len(w) - 1 else 0))
+        for wi in w:
+            acc += dur * wi / total
             c.seg_ends.append(acc)
         c.seg_ends[-1] = end
         c.seg = 0

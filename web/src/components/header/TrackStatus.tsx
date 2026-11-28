@@ -19,6 +19,7 @@ export function useTrackStatus(): TrackStatusInfo {
 
 export function TrackStatusPill() {
   const info = useTrackStatus();
+  if (!info.code) return null;
   return (
     <motion.span
       key={info.code}

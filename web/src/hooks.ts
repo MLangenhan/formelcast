@@ -67,3 +67,16 @@ export function useChangeCounter(value: unknown, active: boolean): number {
   }, [value, active]);
   return count;
 }
+
+export function useMediaQuery(query: string): boolean {
+  const get = () =>
+    typeof window !== "undefined" && window.matchMedia ? window.matchMedia(query).matches : true;
+  const [matches, setMatches] = useState(get);
+  useEffect(() => {
+    const mql = window.matchMedia(query);
+    const on = () => setMatches(mql.matches);
+    mql.addEventListener("change", on);
+    return () => mql.removeEventListener("change", on);
+  }, [query]);
+  return matches;
+}
