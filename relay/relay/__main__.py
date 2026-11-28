@@ -103,11 +103,20 @@ def build_parser() -> argparse.ArgumentParser:
     fake.add_argument("--loop", action="store_true", help="start a new session when finished")
     fake.add_argument("--record", action="store_true", help="also write a recording")
     fake.add_argument("--out", default=str(PACKAGE_ROOT / "recordings"))
+
+    arc = sub.add_parser(
+        "archive", help="download a past session from the F1 archive as a recording"
+    )
+    arc.add_argument("year", type=int)
+    arc.add_argument("meeting", nargs="?", help="e.g. Bahrain, Monza or the round number")
+    arc.add_argument("session", nargs="?", help="e.g. Race, Qualifying, Sprint, 'Practice 1'")
+    arc.add_argument("--out", default=str(PACKAGE_ROOT / "recordings"))
+    arc.add_argument("--log-level", default="INFO")
     return parser
 
 
 def _normalize_argv(argv: list[str]) -> list[str]:
-    commands = {"live", "replay", "fake"}
+    commands = {"live", "replay", "fake", "archive"}
     if "--fake" in argv and not commands.intersection(argv):
         argv = [a for a in argv if a != "--fake"]
         return ["fake", *argv]
@@ -147,6 +156,9 @@ async def _serve(hub: Hub, args: argparse.Namespace, job: Callable[[], Awaitable
 
 
 def run(args: argparse.Namespace) -> None:
+    if args.command == "archive":
+        run_archive(args)
+        return
     backlog = _backlog_ms(args.backlog)
 
     if args.command == "live":
@@ -202,6 +214,22 @@ def run(args: argparse.Namespace) -> None:
                 seed = None if seed is None else seed + 1
 
         asyncio.run(_serve(hub, args, fake_job))
+
+
+def run_archive(args: argparse.Namespace) -> None:
+    from . import archive
+
+    try:
+        if not args.meeting:
+            for line in archive.list_sessions(args.year):
+                print(line)
+            return
+        if not args.session:
+            sys.exit("please also name the session, e.g. Race or Qualifying")
+        target = archive.download(args.year, args.meeting, args.session, Path(args.out))
+    except (LookupError, OSError) as exc:
+        sys.exit(f"archive: {exc}")
+    print(f"\nReplay with:  python -m relay replay {target.name}")
 
 
 def main(argv: list[str] | None = None) -> None:
