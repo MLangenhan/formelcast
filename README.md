@@ -59,18 +59,22 @@ inkonsistenten Zwischenstände. Das ist mit Tests abgesichert.
 
 ## Datenquelle: F1 Live Timing
 
-Die Implementierung orientiert sich an **FastF1 3.9** (`fastf1/livetiming/client.py`):
+Die Implementierung folgt dem Verbindungsablauf von **FastF1 3.9** (`fastf1/livetiming/client.py`), spricht das
+SignalR-Core-JSON-Protokoll aber direkt über `websockets` (asyncio-nativ, nutzt HTTPS-Proxys):
 
-- Endpoint `wss://livetiming.formula1.com/signalrcore` (SignalR Core). Vorher liefert ein `OPTIONS` auf
-  `/signalrcore/negotiate` das Cookie `AWSALBCORS`.
+- `POST /signalrcore/negotiate?negotiateVersion=1` liefert das `connectionToken` (plus Load-Balancer-Cookies),
+  danach folgt die WebSocket-Verbindung zu `wss://livetiming.formula1.com/signalrcore?id=…` mit dem
+  JSON-Handshake.
 - `Subscribe` mit der Topic-Liste. Das Ergebnis der Invocation ist der Snapshot `{topic: data}`, danach folgen
-  `feed`-Nachrichten `[topic, data, timestamp]`.
+  `feed`-Nachrichten `[topic, data, timestamp]`. Ohne Login getestet: Das Live-Timing funktioniert (Quali Katar
+  2026). Das statische Archiv (`archive`) verlangt inzwischen einen F1-Login (HTTP 401), siehe `--auth`.
 - Abonnierte Topics: `Heartbeat`, `DriverList`, `TimingData`, `TimingAppData`, `TimingStats`, `SessionInfo`,
   `SessionStatus`, `SessionData`, `TrackStatus`, `LapCount`, `ExtrapolatedClock`, `RaceControlMessages`,
   `WeatherData`. Mit `--telemetry` kommen `CarData.z` und `Position.z` hinzu; dafür ist ein F1-TV-Login nötig.
 - Optionaler Login über FastF1s Account-Code: `pip install -e ".[auth]"`, dazu `--auth` bzw. `PITWALL_F1_AUTH=1`
-  und `F1_USERNAME`/`F1_PASSWORD` in `relay/.env`. FastF1 weist darauf hin, dass ohne Login manche Sessions nur
-  teilweise Daten liefern. Falls das Live-Timing leer bleibt, probiere `--auth`.
+  und `F1_USERNAME`/`F1_PASSWORD` in `relay/.env`. Der Token wird als Bearer-Header mitgeschickt. FastF1 weist
+  darauf hin, dass ohne Login manche Sessions nur teilweise Daten liefern. Falls das Live-Timing leer bleibt,
+  probiere `--auth`.
 
 Merge-Regeln (Relay und Frontend identisch): Objekte werden rekursiv gemerged. Objekte mit Index-Keys
 (`{"0": …, "2": …}`) aktualisieren Array-Elemente. Arrays und Skalare ersetzen den alten Wert. `_deleted` entfernt
@@ -174,14 +178,15 @@ python -m relay replay recordings\20260301-150000-live.jsonl
 python -m relay replay 20260301-150000-live.jsonl --speed 4 --start 35m
 ```
 
-Eine vergangene Session aus dem F1-Archiv als Aufzeichnung laden (z. B. zum Testen mit echten Daten):
+Eine vergangene Session aus dem F1-Archiv als Aufzeichnung laden (z. B. zum Testen mit echten Daten). Das Archiv
+verlangt inzwischen einen F1-Account, also mit `[auth]`-Extra und Zugangsdaten in `relay\.env`:
 
 ```powershell
 python -m relay archive 2025
 ```
 
 ```powershell
-python -m relay archive 2025 Monza Race
+python -m relay archive 2025 Monza Race --auth
 ```
 
 Weitere Optionen: `--port`, `--allow-origin https://meine-seite.vercel.app` (mehrfach möglich, `*` als Wildcard),

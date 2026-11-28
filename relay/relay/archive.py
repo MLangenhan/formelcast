@@ -77,12 +77,24 @@ def parse_stream(text: str) -> list[tuple[float, Any]]:
     return out
 
 
+def make_session(token: str | None = None) -> requests.Session:
+    """HTTP session; with an F1 account token (the archive answers 401 without one)."""
+    http = requests.Session()
+    http.headers["User-Agent"] = "pitwall-relay"
+    if token:
+        http.headers["Authorization"] = f"Bearer {token}"
+    return http
+
+
 def _get(session: requests.Session, url: str) -> requests.Response:
-    return session.get(url, timeout=30, headers={"User-Agent": "pitwall-relay"})
+    r = session.get(url, timeout=30)
+    if r.status_code == 401:
+        raise PermissionError("the F1 archive requires an F1 account: use --auth (see README)")
+    return r
 
 
 def load_index(year: int, http: requests.Session | None = None) -> list[dict[str, Any]]:
-    http = http or requests.Session()
+    http = http or make_session()
     r = _get(http, f"{BASE_URL}/static/{year}/Index.json")
     r.raise_for_status()
     meetings: list[dict[str, Any]] = json.loads(r.content.decode("utf-8-sig"))["Meetings"]
@@ -131,8 +143,10 @@ def _start_utc(session: dict[str, Any]) -> datetime:
     return (start + delta if neg else start - delta).replace(tzinfo=UTC)
 
 
-def download(year: int, meeting_query: str, session_query: str, out_dir: Path) -> Path:
-    http = requests.Session()
+def download(
+    year: int, meeting_query: str, session_query: str, out_dir: Path, token: str | None = None
+) -> Path:
+    http = make_session(token)
     meeting, session = find_session(load_index(year, http), meeting_query, session_query)
     path = _session_path(session)
     log.info("%s - %s (%s)", meeting["Name"], session["Name"], path)
@@ -166,9 +180,9 @@ def download(year: int, meeting_query: str, session_query: str, out_dir: Path) -
     return target
 
 
-def list_sessions(year: int) -> list[str]:
+def list_sessions(year: int, token: str | None = None) -> list[str]:
     lines = []
-    for m in load_index(year):
+    for m in load_index(year, make_session(token)):
         sessions = [s for s in m.get("Sessions", []) if s.get("Key") != -1 and s.get("Name")]
         names = ", ".join(str(s["Name"]) for s in sessions)
         lines.append(f"{m.get('Number', '?'):>2}  {m.get('Name')}  ({m.get('Location')}): {names}")

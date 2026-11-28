@@ -111,6 +111,12 @@ def build_parser() -> argparse.ArgumentParser:
     arc.add_argument("meeting", nargs="?", help="e.g. Bahrain, Monza or the round number")
     arc.add_argument("session", nargs="?", help="e.g. Race, Qualifying, Sprint, 'Practice 1'")
     arc.add_argument("--out", default=str(PACKAGE_ROOT / "recordings"))
+    arc.add_argument(
+        "--auth",
+        action="store_true",
+        default=_env_bool("PITWALL_F1_AUTH"),
+        help="sign in with an F1 account (required by the archive)",
+    )
     arc.add_argument("--log-level", default="INFO")
     return parser
 
@@ -218,15 +224,18 @@ def run(args: argparse.Namespace) -> None:
 
 def run_archive(args: argparse.Namespace) -> None:
     from . import archive
+    from .client import make_token_factory
 
+    factory = make_token_factory(args.auth)
+    token = factory() if factory else None
     try:
         if not args.meeting:
-            for line in archive.list_sessions(args.year):
+            for line in archive.list_sessions(args.year, token):
                 print(line)
             return
         if not args.session:
             sys.exit("please also name the session, e.g. Race or Qualifying")
-        target = archive.download(args.year, args.meeting, args.session, Path(args.out))
+        target = archive.download(args.year, args.meeting, args.session, Path(args.out), token)
     except (LookupError, OSError) as exc:
         sys.exit(f"archive: {exc}")
     print(f"\nReplay with:  python -m relay replay {target.name}")

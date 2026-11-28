@@ -240,5 +240,22 @@ export function deriveRows(feed: FeedState, meta: SessionMeta): TowerRow[] {
   }
 
   rows.sort((a, b) => a.line - b.line || (a.position ?? 99) - (b.position ?? 99));
+
+  // The live feed does not always fill TimeDiffToPositionAhead: derive it from best laps.
+  if (meta.kind !== "race") {
+    for (let i = 1; i < rows.length; i++) {
+      const row = rows[i]!;
+      const prev = rows[i - 1]!;
+      if (
+        !row.interval &&
+        !row.knockedOut &&
+        row.bestSeconds != null &&
+        prev.bestSeconds != null &&
+        !prev.knockedOut
+      ) {
+        row.interval = `+${Math.max(0, row.bestSeconds - prev.bestSeconds).toFixed(3)}`;
+      }
+    }
+  }
   return rows;
 }

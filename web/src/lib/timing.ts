@@ -55,8 +55,9 @@ export function formatLap(seconds: number | null | undefined): string {
 
 export function formatDelta(seconds: number | null | undefined, digits = 3): string {
   if (seconds == null || !Number.isFinite(seconds)) return "";
-  const sign = seconds > 0 ? "+" : seconds < 0 ? "−" : "±";
-  return `${sign}${Math.abs(seconds).toFixed(digits)}`;
+  const rounded = Number(seconds.toFixed(digits));
+  const sign = rounded > 0 ? "+" : rounded < 0 ? "−" : "±";
+  return `${sign}${Math.abs(rounded).toFixed(digits)}`;
 }
 
 export type TimingColor = "purple" | "green" | "yellow" | "none";

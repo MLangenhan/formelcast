@@ -55,3 +55,12 @@ describe("timing helpers", () => {
     expect(parseClock("01:02:03")).toBe(3723);
   });
 });
+
+describe("formatDelta", () => {
+  it("never shows a signed zero", async () => {
+    const { formatDelta } = await import("./timing");
+    expect(formatDelta(-0.0001)).toBe("±0.000");
+    expect(formatDelta(0.1234)).toBe("+0.123");
+    expect(formatDelta(-1.5)).toBe("−1.500");
+  });
+});

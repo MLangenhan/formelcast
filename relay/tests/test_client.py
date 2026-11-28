@@ -1,33 +1,42 @@
-import asyncio
-import threading
-from types import SimpleNamespace
-
-from relay.client import TIMING_TOPICS, LiveClient
+from relay.client import COMPLETION, INVOCATION, TIMING_TOPICS, LiveClient, decode, encode
 from relay.codec import compress_z
 from relay.hub import Hub
 
 
-async def test_callbacks_are_marshalled_to_the_loop() -> None:
+def test_frame_codec() -> None:
+    frame = encode({"type": 6}) + encode({"type": 1, "target": "feed", "arguments": []})
+    assert decode(frame) == [{"type": 6}, {"type": 1, "target": "feed", "arguments": []}]
+    assert decode("{}\x1e") == [{}]  # handshake response
+
+
+def test_snapshot_and_feed_messages() -> None:
     hub = Hub("live")
     client = LiveClient(hub, TIMING_TOPICS)
-    client._loop = asyncio.get_running_loop()
-
-    def signalr_thread() -> None:
-        # Subscribe result: CompletionMessage with {topic: snapshot}
-        client._on_subscribed(
-            SimpleNamespace(
-                result={"TrackStatus": {"Status": "1"}, "LapCount": {"CurrentLap": 1}}, error=None
-            )
-        )
-        # Feed messages: [topic, data, timestamp]
-        client._on_feed(["TrackStatus", {"Status": "4"}, "2024-01-01T00:00:00Z"])
-        client._on_feed(["Position.z", compress_z({"Position": []}), "2024-01-01T00:00:00Z"])
-        client._on_feed("unexpected")
-
-    t = threading.Thread(target=signalr_thread)
-    t.start()
-    t.join()
-    await asyncio.sleep(0.05)
+    # Subscribe completion: the result is the snapshot {topic: data}
+    client.handle(
+        {
+            "type": COMPLETION,
+            "invocationId": "0",
+            "result": {"TrackStatus": {"Status": "1"}, "LapCount": {"CurrentLap": 1}},
+        }
+    )
+    # Server invocations "feed": [topic, data, timestamp]
+    client.handle(
+        {
+            "type": INVOCATION,
+            "target": "feed",
+            "arguments": ["TrackStatus", {"Status": "4"}, "2026-11-28T18:56:19.123Z"],
+        }
+    )
+    client.handle(
+        {
+            "type": INVOCATION,
+            "target": "feed",
+            "arguments": ["Position.z", compress_z({"Position": []}), "2026-11-28T18:56:19Z"],
+        }
+    )
+    client.handle({"type": INVOCATION, "target": "somethingElse", "arguments": ["x", 1]})
+    client.handle({"type": COMPLETION, "invocationId": "0", "error": "nope"})
     assert hub.current.topics["TrackStatus"] == {"Status": "4"}
     assert hub.current.topics["LapCount"] == {"CurrentLap": 1}
     assert hub.current.topics["Position"] == {"Position": []}
