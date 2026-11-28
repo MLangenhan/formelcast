@@ -51,7 +51,7 @@ export function SpeedTraps({ className }: { className?: string }) {
         </div>
       }
     >
-      <ol className="flex flex-col gap-1.5 p-3">
+      <ol className="flex flex-col gap-1.5 py-1">
         {top.map((t, i) => {
           const d = drivers?.[t.num];
           return (

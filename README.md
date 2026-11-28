@@ -89,8 +89,13 @@ neutral grau dargestellt. Track-Status: 1 grün, 2 gelb, 4 SC, 5 rot, 6 VSC, 7 V
 
 - **Delay-Sync:** Slider 0–120 s, ±1 s, direkte Eingabe, Tastenkürzel. Der Wert wird in `localStorage` gespeichert.
   Eine Anzeige zeigt, wie weit der Feed voraus ist und wie viele Nachrichten warten.
-- **Sync-Assistent („Linie!“):** Drücken, wenn im TV ein Fahrer seine Runde beendet, und den Fahrer wählen. Der
-  Delay ergibt sich aus dem Empfangszeitpunkt seiner letzten Rundenzeit.
+- **Sync-Modus (`S`):** Eine Leiste unter der Kopfzeile mit drei Werkzeugen zum Abgleich mit dem TV:
+  - **Session-Uhr** mit Delay. Im Quali/Training die TV-Uhr eintippen und `Enter` drücken, genau wenn sie umspringt;
+    der Delay wird daraus berechnet.
+  - **„Über die Linie“-Ticker:** Neue Rundenzeiten erscheinen hier, wenn der Delay stimmt, zeitgleich mit dem TV.
+  - **„TV-Ereignis jetzt“ (`Leertaste`):** im Moment eines TV-Ereignisses drücken und das Ereignis wählen
+    (Linienüberquerung, Box-Ein-/Ausfahrt, Track-Status-Wechsel, Flaggen, Session-Start, neue Führungsrunde). Der
+    Delay ergibt sich aus der Ankunftszeit im Feed. Im Rennen eignet sich der Start besonders gut.
 - **Timing Tower:** Position, Teamfarbe + Kürzel, Gap, Interval, letzte und beste Runde, S1–S3, Minisektoren,
   Reifen (Mischung, Alter, neu/gebraucht), Stopps und Status (BOX/OUT/DNF/STOP/ELIM). Bei Positionswechseln
   animieren die Zeilen, neue Bestzeiten bekommen einen kurzen Glow. Es gibt eine kompakte und eine detaillierte
@@ -102,9 +107,29 @@ neutral grau dargestellt. Track-Status: 1 grün, 2 gelb, 4 SC, 5 rot, 6 VSC, 7 V
 - **Panels:** Race Control, beste Sektoren mit theoretischer Bestzeit pro Fahrer, Speed Traps (ST/I1/I2/FL).
 - **Fahrer-Detail:** Rundenzeitverlauf, alle Sektorzeiten pro Runde, Reifen-Stints. Bis zu zwei Fahrer lassen sich
   zum direkten Vergleich pinnen: Deltas pro Sektor, Rundenzeiten und Abstandsverlauf.
+- **Strecke & Rekorde (`I`):** Pole-Zeit des Vorjahres, schnellste Pole und schnellste Rennrunde an der Strecke, jeweils
+  mit Delta zur heutigen Bestzeit, dazu die Pole- und Rennrunden-Historie.
+- **Wetter (`W`):** aktuelle Werte und Temperaturverlauf der Session, Niederschlagsvorhersage für die nächsten 3 h und
+  ein animiertes Regenradar um die Strecke.
+- **Stile und Schriften:** in den Einstellungen umschaltbar. Stile: „Studio“, „Telemetrie“ und „Nachtrennen“.
+  Schriften: Exo 2, Saira, Sora und „Klassisch“. Das Layout ist auf 1920×1080 abgestimmt: alles passt ohne Scrollen,
+  22 Zeilen auf voller Höhe.
 - **Leerzustand und Demo:** Ohne Relay erklärt die Seite, wie man es startet. „Demo starten“ spielt eine im Browser
   generierte Session ab (Rennen oder Qualifying).
-- **Tastenkürzel:** `←`/`→` Delay ±1 s (mit Shift ±0,1 s), `F` Vollbild, `C` kompakte Ansicht.
+- **Tastenkürzel:** `←`/`→` Delay ±1 s (mit Shift ±0,1 s), `S` Sync-Modus, `Leertaste` TV-Ereignis (im
+  Sync-Modus), `I` Strecke, `W` Wetter, `F` Vollbild, `C` kompakte Ansicht.
+
+### Externe Datenquellen (nur im Browser, ohne Key)
+
+| Dienst | Wofür |
+|---|---|
+| [Jolpica F1](https://github.com/jolpica/jolpica-f1) (`api.jolpi.ca`) | Pole-Zeiten, schnellste Rennrunden, Streckenposition |
+| [Open-Meteo](https://open-meteo.com) | Niederschlagsvorhersage |
+| [RainViewer](https://www.rainviewer.com/api.html) | Regenradar |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Kartenkacheln (per CSS-Filter abgedunkelt) |
+
+Die Anfragen gehen nur raus, wenn „Strecke & Wetter“ geöffnet wird, und enthalten nur Jahr bzw. Koordinaten der
+Strecke. Jolpica-Ergebnisse werden 12 h im Browser gecacht.
 
 ## Projektstruktur
 

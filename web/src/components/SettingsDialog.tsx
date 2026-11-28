@@ -13,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { startDemo } from "@/demo";
-import { DEFAULT_RELAY_URL, useSettings } from "@/store/settings";
+import { DEFAULT_RELAY_URL, FONTS, THEMES, useSettings, type FontId } from "@/store/settings";
+import { cn } from "@/lib/utils";
 import { engine, useTiming } from "@/store/timing";
 import { useUi } from "@/store/ui";
 
@@ -22,14 +23,59 @@ const SHORTCUTS: [string, string][] = [
   ["Shift + ← / →", "Delay −0,1 s / +0,1 s"],
   ["F", "Vollbild"],
   ["C", "Kompakte Ansicht"],
+  ["S", "Sync-Modus an/aus"],
+  ["Leertaste", "Sync-Modus: TV-Ereignis jetzt"],
+  ["I", "Strecke & Rekorde"],
+  ["W", "Wetter"],
 ];
+
+function Choice<T extends string>({
+  options,
+  value,
+  onChange,
+  preview,
+}: {
+  options: { id: T; label: string; hint: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  preview?: (id: T) => React.ReactNode;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          onClick={() => onChange(o.id)}
+          aria-pressed={value === o.id}
+          className={cn(
+            "flex flex-col items-start gap-0.5 rounded-md border px-3 py-2 text-left transition-colors",
+            value === o.id ? "border-primary bg-primary/10" : "border-border hover:bg-row-hover",
+          )}
+        >
+          {preview ? preview(o.id) : <span className="text-sm font-semibold">{o.label}</span>}
+          <span className="text-muted-foreground text-[11px]">{o.hint}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const FONT_FAMILY: Record<FontId, string> = {
+  exo: "'Exo 2 Variable'",
+  saira: "'Saira Variable'",
+  sora: "'Sora Variable'",
+  classic: "'JetBrains Mono Variable'",
+};
 
 export function SettingsDialog() {
   const open = useUi((s) => s.settingsOpen);
   const setOpen = useUi((s) => s.setSettingsOpen);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>{open && <SettingsBody close={() => setOpen(false)} />}</DialogContent>
+      <DialogContent className="max-w-xl">
+        {open && <SettingsBody close={() => setOpen(false)} />}
+      </DialogContent>
     </Dialog>
   );
 }
@@ -83,6 +129,30 @@ function SettingsBody({ close }: { close: () => void }) {
         Kompakte Ansicht
         <Switch checked={s.compact} onCheckedChange={s.setCompact} />
       </label>
+
+      <Separator />
+
+      <div className="flex flex-col gap-2">
+        <h3 className="section-title">Stil</h3>
+        <Choice options={THEMES} value={s.theme} onChange={s.setTheme} />
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="section-title">Schrift</h3>
+        <Choice
+          options={FONTS}
+          value={s.font}
+          onChange={s.setFont}
+          preview={(id) => (
+            <span
+              className="text-base"
+              style={{ fontFamily: FONT_FAMILY[id], fontVariantNumeric: "tabular-nums" }}
+            >
+              {FONTS.find((f) => f.id === id)!.label}{" "}
+              <span className="text-t-purple">1:21.695</span>
+            </span>
+          )}
+        />
+      </div>
 
       <Separator />
 

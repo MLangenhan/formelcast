@@ -24,8 +24,19 @@ export interface LapRecord {
   ts: number;
 }
 
+export interface WeatherSample {
+  ts: number;
+  air: number | null;
+  track: number | null;
+  humidity: number | null;
+  rain: boolean;
+  wind: number | null;
+}
+
 export interface History {
   laps: Record<string, LapRecord[]>;
+  /** WeatherData samples (about one per minute) */
+  weather: WeatherSample[];
   /** pit flags seen during the lap that is currently being driven */
   open: Record<string, { pitIn: boolean; pitOut: boolean }>;
 }
@@ -41,7 +52,7 @@ export interface ViewState {
 
 export const emptyView = (feed: FeedState = {}, ts = 0): ViewState => ({
   feed,
-  history: { laps: {}, open: {} },
+  history: { laps: {}, open: {}, weather: [] },
   lastTs: ts,
   clockTs: feed.ExtrapolatedClock ? ts : null,
 });
@@ -51,6 +62,8 @@ export function applyMessage(view: ViewState, msg: FeedMessage): ViewState {
   let history = view.history;
   if (msg.topic === "TimingData") {
     history = updateHistory(history, feed, msg.data as TimingData, msg.ts);
+  } else if (msg.topic === "WeatherData") {
+    history = { ...history, weather: addWeather(history.weather, feed, msg.ts) };
   }
   return {
     feed,
@@ -62,6 +75,26 @@ export function applyMessage(view: ViewState, msg: FeedMessage): ViewState {
 
 export function applyTopic(feed: FeedState, topic: string, data: unknown): FeedState {
   return { ...feed, [topic]: deepMerge(feed[topic], data) };
+}
+
+const num = (v: string | undefined): number | null => {
+  const n = Number(v);
+  return v != null && v !== "" && Number.isFinite(n) ? n : null;
+};
+
+function addWeather(list: WeatherSample[], feed: FeedState, ts: number): WeatherSample[] {
+  const w = feed.WeatherData ?? {};
+  const sample: WeatherSample = {
+    ts,
+    air: num(w.AirTemp),
+    track: num(w.TrackTemp),
+    humidity: num(w.Humidity),
+    rain: !!w.Rainfall && w.Rainfall !== "0",
+    wind: num(w.WindSpeed),
+  };
+  const next = list.length >= 600 ? list.slice(-599) : list.slice();
+  next.push(sample);
+  return next;
 }
 
 function updateHistory(
@@ -119,7 +152,7 @@ function updateHistory(
     // a PitOut arriving together with the line crossing belongs to the next lap
     open = { ...open, [num]: { pitIn: false, pitOut: d.PitOut === true } };
   }
-  return laps === history.laps && open === history.open ? history : { laps, open };
+  return laps === history.laps && open === history.open ? history : { ...history, laps, open };
 }
 
 /** Convenience: item i of a sector list. */

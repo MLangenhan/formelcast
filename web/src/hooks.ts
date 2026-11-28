@@ -22,10 +22,20 @@ export function useTowerRows(): { rows: TowerRow[]; meta: SessionMeta } {
   const dl = useTiming((s) => s.view.feed.DriverList);
   const app = useTiming((s) => s.view.feed.TimingAppData);
   const stats = useTiming((s) => s.view.feed.TimingStats);
+  const status = useTiming((s) => s.view.feed.SessionStatus);
   const rows = useMemo(
     () =>
-      deriveRows({ TimingData: td, DriverList: dl, TimingAppData: app, TimingStats: stats }, meta),
-    [td, dl, app, stats, meta],
+      deriveRows(
+        {
+          TimingData: td,
+          DriverList: dl,
+          TimingAppData: app,
+          TimingStats: stats,
+          SessionStatus: status,
+        },
+        meta,
+      ),
+    [td, dl, app, stats, status, meta],
   );
   return { rows, meta };
 }

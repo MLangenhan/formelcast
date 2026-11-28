@@ -4,7 +4,30 @@ import { createJSONStorage, persist } from "zustand/middleware";
 export const MAX_DELAY = 120;
 export const DEFAULT_RELAY_URL = "ws://localhost:8765";
 
+export type ThemeId = "studio" | "telemetry" | "night";
+export type FontId = "exo" | "saira" | "sora" | "classic";
+
+export const THEMES: { id: ThemeId; label: string; hint: string }[] = [
+  { id: "studio", label: "Studio", hint: "Ruhiges Graphit, Teamfarben tragen die Zeilen" },
+  { id: "telemetry", label: "Telemetrie", hint: "Blauschwarz mit feinem Raster, Cyan-Akzent" },
+  { id: "night", label: "Nachtrennen", hint: "Schwarz, Flutlicht-Glühen, kräftige Teamfarben" },
+];
+
+export const FONTS: { id: FontId; label: string; hint: string }[] = [
+  { id: "exo", label: "Exo 2", hint: "weich, sportlich" },
+  { id: "saira", label: "Saira", hint: "schmal, technisch" },
+  { id: "sora", label: "Sora", hint: "rund, modern" },
+  { id: "classic", label: "Klassisch", hint: "Barlow + JetBrains Mono" },
+];
+
 export interface SettingsState {
+  theme: ThemeId;
+  font: FontId;
+  syncMode: boolean;
+  setTheme(theme: ThemeId): void;
+  setFont(font: FontId): void;
+  setSyncMode(on: boolean): void;
+  toggleSyncMode(): void;
   delay: number;
   relayUrl: string;
   compact: boolean;
@@ -40,6 +63,13 @@ const safeStorage = createJSONStorage(() => {
 export const useSettings = create<SettingsState>()(
   persist(
     (set, get) => ({
+      theme: "studio",
+      font: "exo",
+      syncMode: false,
+      setTheme: (theme) => set({ theme }),
+      setFont: (font) => set({ font }),
+      setSyncMode: (syncMode) => set({ syncMode }),
+      toggleSyncMode: () => set({ syncMode: !get().syncMode }),
       delay: 0,
       relayUrl: DEFAULT_RELAY_URL,
       compact: false,
@@ -55,6 +85,9 @@ export const useSettings = create<SettingsState>()(
       name: "pitwall.settings",
       storage: safeStorage,
       partialize: (s) => ({
+        theme: s.theme,
+        font: s.font,
+        syncMode: s.syncMode,
         delay: s.delay,
         relayUrl: s.relayUrl,
         compact: s.compact,

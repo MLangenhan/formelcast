@@ -42,7 +42,7 @@ export function RaceControl({ className }: { className?: string }) {
         <span className="font-timing text-muted-foreground text-[11px]">{messages.length}</span>
       }
     >
-      <div className="max-h-[22rem] overflow-y-auto">
+      <div className="desk:max-h-none h-full max-h-[22rem] overflow-y-auto pr-1">
         <ul className="flex flex-col">
           <AnimatePresence initial={false}>
             {messages.map((m) => (
@@ -52,7 +52,7 @@ export function RaceControl({ className }: { className?: string }) {
                 initial={{ opacity: 0, x: 24 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.35, ease: "easeOut" }}
-                className="border-border/50 flex gap-2.5 border-b px-3 py-2 last:border-0"
+                className="border-row-line flex gap-2.5 border-b py-2 last:border-0"
               >
                 <span className={cn("mt-1 h-3 w-1 shrink-0 rounded-full", tone(m))} />
                 <div className="min-w-0 flex-1">
@@ -61,7 +61,7 @@ export function RaceControl({ className }: { className?: string }) {
                     {m.Lap != null && <span>Rd. {m.Lap}</span>}
                     {m.Category && <span className="label-caps">{m.Category}</span>}
                   </div>
-                  <p className="text-[13px] leading-snug">{m.Message}</p>
+                  <p className="text-[14px] leading-snug">{m.Message}</p>
                 </div>
               </motion.li>
             ))}

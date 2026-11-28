@@ -1,11 +1,17 @@
 import { create } from "zustand";
 
+export type InfoTab = "track" | "weather";
+
 export interface UiState {
   selected: string | null;
   pinned: string[];
   syncOpen: boolean;
   syncPressedAt: number | null;
   settingsOpen: boolean;
+  infoOpen: boolean;
+  infoTab: InfoTab;
+  openInfo(tab?: InfoTab): void;
+  closeInfo(): void;
   select(num: string | null): void;
   togglePin(num: string): void;
   openSync(): void;
@@ -19,6 +25,10 @@ export const useUi = create<UiState>()((set, get) => ({
   syncOpen: false,
   syncPressedAt: null,
   settingsOpen: false,
+  infoOpen: false,
+  infoTab: "track",
+  openInfo: (tab) => set((s) => ({ infoOpen: true, infoTab: tab ?? s.infoTab })),
+  closeInfo: () => set({ infoOpen: false }),
   select: (selected) => set({ selected }),
   togglePin: (num) => {
     const pinned = get().pinned;

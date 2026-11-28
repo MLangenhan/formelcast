@@ -8,7 +8,7 @@
  */
 import { create } from "zustand";
 import { DelayBuffer } from "@/lib/delayBuffer";
-import { LapEventLog, type LapEvent } from "@/lib/lapEvents";
+import { SyncEventLog, type SyncEvent } from "@/lib/syncEvents";
 import type { FeedStatus, RelayMessage } from "@/lib/protocol";
 import { RelayClient, type ConnectionState } from "@/lib/relayClient";
 import type { FeedMessage } from "@/lib/types";
@@ -55,7 +55,7 @@ const RETENTION_MS = (MAX_DELAY + 10) * 1000;
 
 class Engine {
   readonly buffer = new DelayBuffer<ViewState>(applyMessage, emptyView());
-  readonly laps = new LapEventLog();
+  readonly events = new SyncEventLog();
   private relay: RelayClient | null = null;
   private demoStop: (() => void) | null = null;
   private offset = 0; // relay clock − local clock
@@ -99,12 +99,12 @@ class Engine {
 
   ingest(msg: FeedMessage): void {
     this.buffer.push(msg);
-    this.laps.ingest(msg);
+    this.events.ingest(msg);
   }
 
   resetData(): void {
     this.buffer.reset(emptyView());
-    this.laps.clear();
+    this.events.clear();
     useTiming.setState({ view: this.buffer.state, ready: false });
   }
 
@@ -138,7 +138,7 @@ class Engine {
         break;
       case "snapshot":
         this.buffer.reset(emptyView(m.state, m.ts - this.offset));
-        this.laps.clear();
+        this.events.clear();
         useTiming.setState({ view: this.buffer.state });
         break;
       case "backlog":
@@ -187,9 +187,9 @@ class Engine {
     useTiming.setState({ source: "none", connection: initialConnection, relay: {} });
   }
 
-  /** Lap events for the sync assistant. */
-  lapEventsBefore(at: number): LapEvent[] {
-    return this.laps.latestBefore(at);
+  /** TV-visible events for the sync assistant (newest first). */
+  syncEventsBefore(at: number): SyncEvent[] {
+    return this.events.before(at);
   }
 }
 

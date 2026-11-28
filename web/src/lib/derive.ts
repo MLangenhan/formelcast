@@ -125,6 +125,8 @@ export function deriveRows(feed: FeedState, meta: SessionMeta): TowerRow[] {
   const app = feed.TimingAppData?.Lines ?? {};
   const stats = feed.TimingStats?.Lines ?? {};
   const partIdx = Math.max(0, meta.part - 1);
+  const status = feed.SessionStatus?.Status;
+  const sessionRunning = status == null || status === "Started";
   const rows: TowerRow[] = [];
 
   // pole time in qualifying (for computing missing gaps)
@@ -234,7 +236,7 @@ export function deriveRows(feed: FeedState, meta: SessionMeta): TowerRow[] {
       status,
       knockedOut,
       danger,
-      pushing: meta.kind !== "race" && isPushing(line),
+      pushing: meta.kind !== "race" && sessionRunning && isPushing(line),
       dim: !!line.Retired || knockedOut,
     });
   }
