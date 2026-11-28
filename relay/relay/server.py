@@ -20,6 +20,8 @@ DEFAULT_ORIGINS = [
     "http://127.0.0.1:5173",
     "http://localhost:4173",
     "http://127.0.0.1:4173",
+    # Hosted dashboard on GitHub Pages
+    "https://mlangenhan.github.io",
 ]
 
 MAX_QUEUE = 50_000

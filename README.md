@@ -5,7 +5,7 @@ TV-Grafik nicht zeigt: Sektorzeiten, Minisektoren, Abstände und Reifen von **al
 läuft dank einstellbarem Delay **synchron zum TV-Bild**.
 
 - **`web/`**: Vite + React 19 + TypeScript (strict), Tailwind CSS v4, shadcn/ui (Radix), Framer Motion, Recharts,
-  Zustand. Wird über GitHub auf Vercel deployed.
+  Zustand. Wird über GitHub Actions auf GitHub Pages veröffentlicht.
 - **`relay/`**: Python-Relay, das während der Session lokal läuft. Es verbindet sich mit dem F1-Live-Timing-Feed,
   zeichnet auf und reicht die Daten per WebSocket an das Dashboard weiter.
 
@@ -28,7 +28,7 @@ livetiming.formula1.com (SignalR Core, wss://…/signalrcore)
   - Replay von Aufzeichnungen, Fake-Session, Archiv-Download
         │
         ▼
-  web/  (React, auf Vercel oder lokal)
+  web/  (React, auf GitHub Pages oder lokal)
   - Nachrichten mit Empfangszeit puffern
   - nur anwenden, was älter ist als (jetzt − Delay)
   - Dashboard rendern
@@ -189,7 +189,7 @@ python -m relay archive 2025
 python -m relay archive 2025 Monza Race --auth
 ```
 
-Weitere Optionen: `--port`, `--allow-origin https://meine-seite.vercel.app` (mehrfach möglich, `*` als Wildcard),
+Weitere Optionen: `--port`, `--allow-origin https://meine-seite.example` (mehrfach möglich, `*` als Wildcard),
 `--backlog 10m`, `--no-record`, `--loop` (Replay und Fake), `--auth`, `--telemetry`. `replay` liest auch
 Aufzeichnungen, die mit FastF1 (`python -m fastf1.livetiming save`) erstellt wurden. Alle Optionen zeigt:
 
@@ -218,17 +218,23 @@ pytest
 ruff check .; ruff format --check .; mypy
 ```
 
-### Auf Vercel deployen
+### Auf GitHub Pages veröffentlichen
 
-1. Repo auf GitHub pushen (CI läuft über `.github/workflows/ci.yml`).
-2. In Vercel: **Add New → Project →** das GitHub-Repo importieren.
-3. **Root Directory: `web`**. Framework (Vite), Build-Befehl und Output kommen aus `web/vercel.json`.
-4. Deploy. Jeder Push auf `main` wird automatisch deployed, Pull Requests bekommen Preview-URLs.
-5. Die Vercel-Domain im Relay erlauben, in `relay\.env`:
+Die Seite wird über `.github/workflows/pages.yml` gebaut und unter
+<https://mlangenhan.github.io/formelcast/> veröffentlicht.
 
-   ```
-   PITWALL_ALLOWED_ORIGINS=https://deine-domain.vercel.app,https://deine-domain-*.vercel.app
-   ```
+1. Einmalig auf GitHub im Repo: **Settings → Pages → Build and deployment → Source: „GitHub Actions“**.
+2. Fertig. Jeder Push auf `main`, der `web/` ändert, baut und deployt die Seite automatisch. Manuell anstoßen geht
+   über **Actions → Deploy to GitHub Pages → Run workflow**.
+
+Der Origin `https://mlangenhan.github.io` ist im Relay bereits standardmäßig erlaubt. Für einen anderen Host (z. B.
+einen Fork oder Vercel) den Origin in `relay\.env` eintragen:
+
+```
+PITWALL_ALLOWED_ORIGINS=https://andere-domain.example
+```
+
+Alternativ funktioniert auch Vercel (Root Directory `web`, Einstellungen in `web/vercel.json`).
 
 Die HTTPS-Seite verbindet sich mit `ws://localhost:8765`. Chrome und Firefox behandeln `localhost` als sicheren
 Kontext. Chrome fragt eventuell nach der Berechtigung für den Zugriff aufs lokale Netzwerk; die muss erlaubt
@@ -245,7 +251,7 @@ Einstellungen (Zahnrad) ändern.
    python -m relay live
    ```
 
-2. Dashboard öffnen (Vercel-URL oder <http://localhost:5173>). Es verbindet sich automatisch, der Status oben rechts
+2. Dashboard öffnen (<https://mlangenhan.github.io/formelcast/> oder <http://localhost:5173>). Es verbindet sich automatisch, der Status oben rechts
    zeigt **Live**.
 3. **Mit dem TV abgleichen:** Sobald im TV ein Fahrer über die Ziellinie fährt, sofort auf **„Linie!“** klicken und
    den Fahrer wählen. Den Delay danach bei Bedarf mit `←`/`→` feinjustieren (Shift für 0,1 s).
